@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from proofpr import __version__
 from proofpr.cli import main
 from proofpr.evidence import InputError, MAX_REPORT_BYTES, compare_reports, parse_report
 
@@ -184,6 +185,9 @@ class CliTests(unittest.TestCase):
         self.assertEqual(first[0], 0)
         self.assertIn("Status: **VERIFIED**", first[1])
         self.assertNotIn("stack trace", first[1])
+
+    def test_version_matches_release(self):
+        self.assertEqual(__version__, "0.2.0")
 
     def test_json_is_valid_and_deterministic(self):
         first = self.invoke(("--format", "json"))

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Sequence, TextIO
 
+from . import __version__
 from .evidence import InputError, compare_reports, render_markdown
 
 
@@ -16,6 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="proofpr",
         description="Compare trusted baseline and candidate JUnit XML reports.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--before", required=True, type=Path, help="baseline JUnit XML")
     parser.add_argument("--after", required=True, type=Path, help="candidate JUnit XML")
     parser.add_argument("--focus", required=True, help="exact test identity, CLASS::NAME")
@@ -48,8 +50,13 @@ def main(
         return 2
 
     if args.format == "json":
-        json.dump(report, out, indent=2, sort_keys=True, ensure_ascii=True)
-        out.write("\n")
+        payload = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
     else:
-        out.write(render_markdown(report))
+        payload = render_markdown(report)
+    # Redirected stdout can default to a legacy code page. Emit UTF-8 at the
+    # shell boundary without replacing an explicitly supplied text stream.
+    if stdout is None and hasattr(out, "buffer"):
+        out.buffer.write(payload.encode("utf-8"))
+    else:
+        out.write(payload)
     return 0 if report["verified"] else 1
