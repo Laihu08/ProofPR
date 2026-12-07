@@ -1,3 +1,4 @@
+include LICENSE
 include README.md
 include .github/workflows/portability.yml
 recursive-include docs *.md

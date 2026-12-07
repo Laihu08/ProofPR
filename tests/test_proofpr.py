@@ -187,7 +187,7 @@ class CliTests(unittest.TestCase):
         self.assertNotIn("stack trace", first[1])
 
     def test_version_matches_release(self):
-        self.assertEqual(__version__, "0.2.0")
+        self.assertEqual(__version__, "0.2.1")
 
     def test_json_is_valid_and_deterministic(self):
         first = self.invoke(("--format", "json"))

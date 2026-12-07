@@ -1,5 +1,6 @@
 ---
 name: proofpr
+license: MIT
 description: Compare bounded JUnit XML evidence with ProofPR and explain the resulting qualification checks. Use only when a user supplies baseline and candidate reports from trusted, user-run ordinary functional tests and asks for a deterministic Markdown or JSON evidence summary.
 ---
 

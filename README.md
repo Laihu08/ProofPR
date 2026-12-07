@@ -1,4 +1,4 @@
-# ProofPR 0.2
+# ProofPR 0.2.1
 
 ProofPR is a portable Python 3.11–3.14, standard-library-only command-line tool for comparing two JUnit XML reports from trusted, ordinary functional regression tests. It does not execute tests, fetch repositories, contact a network service, submit pull requests, or reproduce security vulnerabilities.
 
@@ -87,3 +87,7 @@ python -m unittest discover -s tests -v
 The GitHub Actions portability workflow is configured to run that suite on Linux, macOS, and Windows with Python 3.11, 3.12, 3.13, and 3.14. Each matrix job builds both distribution formats, creates a clean virtual environment outside the checkout, installs the wheel with `--no-index --no-deps`, and runs `scripts/smoke_installed.py`. The smoke covers the installed `proofpr` console entry in Markdown and JSON modes, `python -m proofpr`, Unicode paths containing spaces, UTF-8 Markdown output, and exit statuses 0, 1, and 2.
 
 These are the platforms and interpreter versions exercised by the workflow; the claim is about the configured test coverage, not a guarantee about every Python environment.
+
+## License
+
+ProofPR is available under the [MIT License](LICENSE).

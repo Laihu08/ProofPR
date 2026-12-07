@@ -125,7 +125,7 @@ def main() -> int:
 
         module = run([str(python), "-m", "proofpr", "--version"], cwd=temp)
         require(
-            module.returncode == 0 and module.stdout.strip() == "proofpr 0.2.0",
+            module.returncode == 0 and module.stdout.strip() == "proofpr 0.2.1",
             "module entry or version output failed",
             module,
         )
