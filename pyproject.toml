@@ -1,0 +1,14 @@
+[build-system]
+requires = []
+build-backend = "proofpr_build"
+backend-path = ["."]
+
+[project]
+name = "proofpr"
+version = "0.1.0"
+description = "Deterministic comparison of reported JUnit regression evidence"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+proofpr = "proofpr.cli:main"

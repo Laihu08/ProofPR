@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="shopping-cart" tests="3" failures="1" skipped="1">
+  <testcase classname="shop.tests.CartTests" name="test_quantity_arithmetic" time="0.002">
+    <failure message="expected 6, got 5">illustrative stack trace intentionally ignored</failure>
+  </testcase>
+  <testcase classname="shop.tests.CartTests" name="test_empty_total" time="0.001" />
+  <testcase classname="shop.tests.CartTests" name="test_tax_service">
+    <skipped message="service is not used in this local fixture" />
+  </testcase>
+</testsuite>

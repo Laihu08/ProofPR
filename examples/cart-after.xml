@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="3" failures="0" errors="0" skipped="1">
+  <testsuite name="shopping-cart" tests="3" failures="0" errors="0" skipped="1">
+    <testcase classname="shop.tests.CartTests" name="test_quantity_arithmetic" time="0.001" />
+    <testcase classname="shop.tests.CartTests" name="test_empty_total" time="0.001" />
+    <testcase classname="shop.tests.CartTests" name="test_tax_service">
+      <skipped message="service is not used in this local fixture" />
+    </testcase>
+  </testsuite>
+</testsuites>
