@@ -1,4 +1,7 @@
-<h1 align="center">ProofPR</h1>
+<h1 align="center">
+  <img src="docs/assets/proofpr-banner.png" width="900"
+       alt="ProofPR: before-and-after test evidence. A failed check becomes a passing check.">
+</h1>
 
 <p align="center">
   <strong>Turn two JUnit reports into a reviewable “failed before, passes after” evidence summary.</strong><br>
@@ -124,6 +127,10 @@ ProofPR compares **reported evidence**. It does not prove a fix is correct, veri
 ## Contributing
 
 Bug fixes, regression tests, and docs corrections are welcome. Start with the [contributor guide](CONTRIBUTING.md). AI-assisted PRs are welcome when a human reviews the diff, runs the checks, and discloses the help they used.
+
+## Project logo
+
+<a href="docs/assets/proofpr-logo.png"><img src="docs/assets/proofpr-logo.png" width="96" alt="ProofPR logo: a red X followed by an arrow and a green checkmark."></a>
 
 ## License
 
