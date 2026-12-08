@@ -82,7 +82,7 @@ Evidence qualifies only when all of the following hold:
 - Every previously passing test is still present and passing.
 - The candidate reports no failures or errors.
 
-Skipped tests do not count as passes. ProofPR rejects duplicate or incomplete identities, contradictory outcomes, unsupported outcome tags, suite-level errors, inconsistent suite counters, invalid XML, and DTD or entity declarations. It does not evaluate or copy messages, logs, stack traces, timing, or environment data.
+Skipped tests do not count as passes. A whole test module that pytest skipped or could not import during collection (recorded with an empty `classname`) is counted as a skip or an error, never as a pass; tests inside it are absent, so a focus or previously passing test there does not qualify. ProofPR rejects duplicate or incomplete identities, contradictory outcomes, unsupported outcome tags, suite-level errors, inconsistent suite counters, invalid XML, and DTD or entity declarations. It does not evaluate or copy messages, logs, stack traces, timing, or environment data.
 
 <details>
 <summary><strong>Advanced commands</strong></summary>
