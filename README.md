@@ -12,6 +12,7 @@
   <a href="#scope-and-limits">Limits</a> ·
   <a href="docs/headroom-pilot.md">Real pilot</a> ·
   <a href="#agent-skill-optional">Agent skill</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
   <a href="https://github.com/Laihu08/ProofPR/releases/tag/v0.2.1">v0.2.1 release</a>
 </p>
 
@@ -119,6 +120,10 @@ Install the CLI in the agent's environment. Then copy [`skills/proofpr`](skills/
 ## Scope and limits
 
 ProofPR compares **reported evidence**. It does not prove a fix is correct, verify how the reports were produced, rerun tests, or sandbox anything. Use it only with code and tests you trust and ran yourself. It is not a tool for reproducing security vulnerabilities. Reports are treated as untrusted data: Markdown output escapes labels and test identities, and both output formats show only a bounded summary, never raw report content.
+
+## Contributing
+
+Bug fixes, regression tests, and docs corrections are welcome. Start with the [contributor guide](CONTRIBUTING.md). AI-assisted PRs are welcome when a human reviews the diff, runs the checks, and discloses the help they used.
 
 ## License
 
