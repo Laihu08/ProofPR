@@ -16,6 +16,7 @@ _METADATA = {"properties", "system-out", "system-err"}
 _CASE_METADATA = {"properties", "system-out", "system-err"}
 _COUNT_KEYS = {"tests": None, "failures": "failure", "errors": "error", "skipped": "skipped", "disabled": "skipped"}
 _OUTCOMES = {"pass", "failure", "error", "skipped"}
+_FILE_LEVEL_OUTCOMES = {"error", "skipped"}
 _ATTRIBUTE_OUTCOMES = {
     "pass": "pass",
     "passed": "pass",
@@ -128,12 +129,19 @@ def parse_report(path: Path) -> dict[tuple[str, str], str]:
             elif tag == "testcase" and _local_name(suite.tag) == "testsuite":
                 classname = child.attrib.get("classname", "")
                 name = child.attrib.get("name", "")
-                if not classname.strip() or not name.strip():
+                if not name.strip():
                     raise InputError("testcase classname and name must be non-empty")
+                outcome = _outcome(child)
+                if not classname.strip():
+                    # pytest records a module skipped or broken at collection time as
+                    # classname="" name="<module>". Accept only those file-level
+                    # outcomes: they can never count as a pass or match a focus.
+                    if outcome not in _FILE_LEVEL_OUTCOMES:
+                        raise InputError("testcase classname and name must be non-empty")
+                    classname = ""
                 identity = (classname, name)
                 if identity in tests:
                     raise InputError("duplicate testcase identity")
-                outcome = _outcome(child)
                 tests[identity] = outcome
                 counts[outcome] += 1
             elif tag not in _METADATA:
