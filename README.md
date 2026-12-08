@@ -1,93 +1,125 @@
-# ProofPR 0.2.1
+<h1 align="center">ProofPR</h1>
 
-ProofPR is a portable Python 3.11–3.14, standard-library-only command-line tool for comparing two JUnit XML reports from trusted, ordinary functional regression tests. It does not execute tests, fetch repositories, contact a network service, submit pull requests, or reproduce security vulnerabilities.
+<p align="center">
+  <strong>Turn two JUnit reports into a reviewable “failed before, passes after” evidence summary.</strong><br>
+  Offline · standard library only · Python 3.11–3.14 · MIT
+</p>
 
-Authors run the same trusted test suite on a baseline and candidate, export JUnit XML, and then run:
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#try-the-demo">Demo</a> ·
+  <a href="#what-qualifies">What qualifies</a> ·
+  <a href="#scope-and-limits">Limits</a> ·
+  <a href="docs/headroom-pilot.md">Real pilot</a> ·
+  <a href="#agent-skill-optional">Agent skill</a> ·
+  <a href="https://github.com/Laihu08/ProofPR/releases/tag/v0.2.1">v0.2.1 release</a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/proofpr-demo.png" width="760"
+       alt="Terminal showing the ProofPR evidence report for the toy cart demo: status VERIFIED, five checked qualification boxes, and outcome counts of 1 pass and 1 failure before, 2 passes after.">
+</p>
+<p align="center"><sub>Rendered from the actual output of <code>python examples/run_cart_demo.py</code>: one failed test before, all tests passing after.</sub></p>
+
+ProofPR compares JUnit XML from a **baseline** and a **candidate** run of the same trusted, ordinary functional regression tests. It reports whether that evidence shows the focus test going from failing to passing, without breaking anything that passed before. ProofPR never runs tests, fetches code, contacts a network, or opens pull requests.
+
+## Quick start
+
+ProofPR 0.2.1 is distributed via the [GitHub release](https://github.com/Laihu08/ProofPR/releases/tag/v0.2.1) and source checkouts. It is not on PyPI.
 
 ```sh
-python -m proofpr \
-  --before examples/cart-before.xml \
-  --after examples/cart-after.xml \
-  --focus 'shop.tests.CartTests::test_quantity_arithmetic' \
+git clone --branch v0.2.1 https://github.com/Laihu08/ProofPR.git proofpr
+cd proofpr
+python -m pip install .
+proofpr --version
+```
+
+![Three steps: run the same tests in two revisions, compare the two JUnit reports locally, read a Markdown or JSON verdict.](docs/assets/proofpr-workflow.svg)
+
+Use separate checkouts of your project and a shared output directory. In this
+example, replace the checkout paths, test selector, focus identity, and labels
+with your own values. The baseline command is expected to fail the focus test.
+
+```sh
+# 1. Run the baseline tests and save the report
+mkdir -p "$HOME/proofpr-evidence"
+(cd /path/to/baseline && python -m pytest tests/ --junitxml="$HOME/proofpr-evidence/before.xml")
+
+# 2. Run exactly the same tests on the candidate
+(cd /path/to/candidate && python -m pytest tests/ --junitxml="$HOME/proofpr-evidence/after.xml")
+
+# 3. Compare the two reports; this step makes no network calls
+proofpr --before "$HOME/proofpr-evidence/before.xml" \
+  --after "$HOME/proofpr-evidence/after.xml" \
+  --focus 'tests.test_cart::test_quantity_arithmetic' \
   --base main --head fix/cart-quantity
 ```
 
-Add `--format json` for deterministic JSON instead of Markdown. The process exits 0 when all qualification checks pass, 1 when valid reports do not qualify, and 2 for usage or input errors. A `proofpr` console entry is declared in `pyproject.toml` for installations built from this repository.
+> **Keep the runs comparable.** Select the same tests on both revisions. `--focus` must exactly match the `classname::name` recorded in both XML files. ProofPR checks that previously passing tests are still present and passing. It cannot confirm that every other baseline test was rerun.
 
-## Install and run
+Exit codes: `0` means the evidence qualifies, `1` means the reports are valid but do not qualify, and `2` means a usage or input error.
 
-ProofPR uses standard setuptools metadata and has no runtime dependencies. Install a source checkout, sdist, or wheel with normal pip:
+## Try the demo
 
-```sh
-python -m pip install .
-proofpr --version
-python -m proofpr --version
-```
-
-Building distributions uses the usual Python packaging tools (and may require downloading build-only dependencies):
-
-```sh
-python -m build
-```
-
-The resulting `dist/` directory contains a traditional source distribution and a platform-independent wheel. Once installed, comparison is fully offline and uses only the Python standard library.
-
-Evidence qualifies only if:
-
-- the baseline and candidate labels differ;
-- the exact, unique focus test reports a JUnit failure before and a pass after;
-- every previously passing test is still present and passing; and
-- the candidate has no reported failures or errors.
-
-Skipped tests are not passes. Duplicate or incomplete identities, contradictory outcomes, invalid or oversized XML, and DTD/entity declarations are rejected. Test messages, logs, stack traces, timing, and environment data are neither evaluated nor copied into output. Inputs are single UTF-8 files, up to 5 MiB each. Unsupported outcome tags, suite-level errors and inconsistent suite counters (when supplied) are rejected rather than treated as passes.
-
-The reports are untrusted data. Markdown output escapes report labels and test identity text, and both formats expose only the bounded evidence summary—not raw report content.
-
-## Scope and limits
-
-ProofPR compares **reported evidence**. It does not independently prove that a fix is correct, confirm how the reports were produced, rerun tests, or sandbox tests. Use it only with reports from tests and code you trust and ran yourself. Check that both runs selected the same tests: qualification requires previously passing tests to remain present and passing, but it does not establish that every other baseline test was rerun. JUnit is a family of formats; ambiguous producer-specific results are rejected rather than interpreted as passes. Standard pytest JUnit reports were verified in the pilot below.
-
-The example describes an illustrative shopping-cart quantity arithmetic regression and contains no private code or information.
-
-## Run the demo from scratch
-
-The supplied XML files illustrate the report format. To independently generate
-two real test reports from the included toy shopping-cart implementation, run:
+In the ProofPR checkout, run the bundled toy shopping-cart demo. The baseline undercharges by one unit when two items are bought, and the candidate fixes the total. The script runs both versions, then passes the freshly generated reports to ProofPR:
 
 ```sh
 python examples/run_cart_demo.py
 ```
 
-The demo runs a small trusted suite twice. The baseline charges one unit less
-than it should when two items are bought; the candidate fixes the total. It
-then passes the actual reports to ProofPR and prints the Markdown result.
+The static [`examples/`](examples) XML files show the report format without running anything.
 
-## Agent skill (optional)
+## What qualifies
 
-Install the CLI in the environment the agent uses. Then copy the full
-[`skills/proofpr`](skills/proofpr) directory into your target project's
-`.agents/skills/` (Codex) or `.claude/skills/` (Claude Code). For another
-client, use its [Agent Skills](https://agentskills.io/specification) install
-directory. Start a new session and ask it to compare two existing JUnit reports.
-The skill is not needed to use the CLI and does not grant tool permissions.
+Evidence qualifies only when all of the following hold:
 
-## Real functional pilot
+- The baseline and candidate labels differ.
+- The exact, unique focus test reports a failure before and a pass after.
+- Every previously passing test is still present and passing.
+- The candidate reports no failures or errors.
 
-[Headroom token-savings accounting](docs/headroom-pilot.md) documents a real
-pytest failure before and pass after, using the same test at both revisions.
+Skipped tests do not count as passes. ProofPR rejects duplicate or incomplete identities, contradictory outcomes, unsupported outcome tags, suite-level errors, inconsistent suite counters, invalid XML, and DTD or entity declarations. It does not evaluate or copy messages, logs, stack traces, timing, or environment data.
 
-## Tests
-
-Run the standard-library test suite offline from the repository root:
+<details>
+<summary><strong>Advanced commands</strong></summary>
 
 ```sh
+# Deterministic JSON instead of Markdown
+python -m proofpr --before examples/cart-before.xml --after examples/cart-after.xml \
+  --focus 'shop.tests.CartTests::test_quantity_arithmetic' \
+  --base demo-before --head demo-after --format json
+
+# Run without the console entry point
+python -m proofpr --version
+
+# Build an sdist and a wheel (may download build-only tools)
+python -m build
+
+# Run ProofPR's own standard-library test suite, offline
 python -m unittest discover -s tests -v
 ```
 
-The GitHub Actions portability workflow is configured to run that suite on Linux, macOS, and Windows with Python 3.11, 3.12, 3.13, and 3.14. Each matrix job builds both distribution formats, creates a clean virtual environment outside the checkout, installs the wheel with `--no-index --no-deps`, and runs `scripts/smoke_installed.py`. The smoke covers the installed `proofpr` console entry in Markdown and JSON modes, `python -m proofpr`, Unicode paths containing spaces, UTF-8 Markdown output, and exit statuses 0, 1, and 2.
+The [portability workflow](.github/workflows/portability.yml) is configured to run that suite and an installed-wheel smoke test (`scripts/smoke_installed.py`) on Linux, macOS, and Windows with Python 3.11–3.14. That describes configured coverage, not a guarantee for every environment.
+</details>
 
-These are the platforms and interpreter versions exercised by the workflow; the claim is about the configured test coverage, not a guarantee about every Python environment.
+## Agent skill (optional)
+
+Install the CLI in the agent's environment. Then copy [`skills/proofpr`](skills/proofpr) into `.agents/skills/` (Codex), `.claude/skills/` (Claude Code), or the directory your client uses under the [Agent Skills specification](https://agentskills.io/specification). Start a new session and ask the agent to compare two existing reports. The skill grants no tool permissions, and the CLI works without it.
+
+## Real-world pilot
+
+[Headroom token-savings accounting](docs/headroom-pilot.md) records a real public pytest case. The same test fails at the baseline revision and passes at the fix revision in [Headroom PR #5070](https://github.com/headroomlabs-ai/headroom/pull/5070).
+
+## Requirements
+
+- Python 3.11–3.14. No runtime dependencies.
+- Each input is a single UTF-8 file of at most 5 MiB.
+- Reports must be JUnit XML. Standard [pytest JUnitXML](https://docs.pytest.org/en/stable/how-to/output.html#creating-junitxml-format-files) output was verified in the pilot. Ambiguous results specific to other producers are rejected rather than read as passes.
+
+## Scope and limits
+
+ProofPR compares **reported evidence**. It does not prove a fix is correct, verify how the reports were produced, rerun tests, or sandbox anything. Use it only with code and tests you trust and ran yourself. It is not a tool for reproducing security vulnerabilities. Reports are treated as untrusted data: Markdown output escapes labels and test identities, and both output formats show only a bounded summary, never raw report content.
 
 ## License
 
-ProofPR is available under the [MIT License](LICENSE).
+[MIT](LICENSE)

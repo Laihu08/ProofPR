@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="204" viewBox="0 0 1200 204" role="img" aria-labelledby="title desc">
+  <title id="title">How ProofPR compares test evidence</title>
+  <desc id="desc">Run the same trusted functional tests before and after your fix, compare both JUnit reports locally, then read a Markdown or JSON evidence verdict.</desc>
+  <rect width="1200" height="204" rx="22" fill="#0b1220"/>
+  <g fill="#16273c" stroke="#3c5a75" stroke-width="2">
+    <rect x="24" y="24" width="344" height="156" rx="18"/>
+    <rect x="428" y="24" width="344" height="156" rx="18"/>
+    <rect x="832" y="24" width="344" height="156" rx="18"/>
+  </g>
+  <g stroke="#7de1cd" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M384 102h27m-10-9l10 9-10 9"/>
+    <path d="M788 102h27m-10-9l10 9-10 9"/>
+  </g>
+  <g font-family="system-ui, sans-serif">
+    <g font-size="17" font-weight="700" fill="#7de1cd">
+      <text x="49" y="65">01  /  RUN YOUR TESTS</text>
+      <text x="453" y="65">02  /  COMPARE LOCALLY</text>
+      <text x="857" y="65">03  /  READ THE VERDICT</text>
+    </g>
+    <g font-size="29" font-weight="700" fill="#f1f6fd">
+      <text x="49" y="110">Before + After</text>
+      <text x="453" y="110">Two JUnit reports</text>
+      <text x="857" y="110">Markdown or JSON</text>
+    </g>
+    <g font-size="19" fill="#c4d6e7">
+      <text x="49" y="145">Same test selection</text>
+      <text x="453" y="145">One exact focus test</text>
+      <text x="857" y="145">No network or model needed</text>
+    </g>
+  </g>
+</svg>
