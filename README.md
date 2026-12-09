@@ -1,6 +1,5 @@
 <h1 align="center">
-  <img src="docs/assets/proofpr-banner.png" width="900"
-       alt="ProofPR: before-and-after test evidence. A failed check becomes a passing check.">
+  <img src="docs/assets/project-banner.svg" width="880" alt="ProofPR: Test evidence, before and after">
 </h1>
 
 <p align="center">
